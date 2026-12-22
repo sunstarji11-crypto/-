@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b46">
+  <title>LUCKY SLOT · 축제 슬롯머신</title>
+  <link rel="icon" href="/digit/7">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/game.js"></script>
+</head>
+<body data-phase="ready">
+  <main class="console">
+    <h1><img src="/logo.svg" alt="LUCKY SLOT"></h1>
+    <p class="hint">숫자를 눌러 표시할 화면을 선택하세요</p>
+    <div class="machine">
+      <div class="case" aria-hidden="true"></div>
+      <nav class="keys" aria-label="슬롯 화면 선택">
+        <a href="/1" aria-label="1번 화면">
+          <i aria-hidden="true"></i>
+          <span>대기 중</span>
+        </a>
+        <a href="/2" aria-label="2번 화면">
+          <i aria-hidden="true"></i>
+          <span>대기 중</span>
+        </a>
+        <a href="/3" aria-label="3번 화면">
+          <i aria-hidden="true"></i>
+          <span>대기 중</span>
+        </a>
+      </nav>
+      <button id="action" type="button" disabled aria-keyshortcuts="Space">
+        <span class="lever" aria-hidden="true"></span>
+        <span class="rim"><span class="button-face">
+          <i aria-hidden="true"></i><strong>작동</strong>
+        </span></span>
+      </button>
+    </div>
+    <div class="message" role="status">
+      <span id="status">서버 연결 중…</span>
+    </div>
+    <div class="shortcut"><kbd>SPACE</kbd> 작동 / 정지</div>
+  </main>
+  <p class="notice" role="alert" hidden></p>
+</body>
+</html>

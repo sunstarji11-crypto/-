@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 23.5">
+<g transform="translate(0 0)"><defs>
+  <path id="n1" fill-rule="evenodd" d="M5 0H10V14H13V18H1V14H5V6H1V3H3V2H5Z"/>
+  <linearGradient id="paint1" x2="0" y2="100%"><stop offset="0%" stop-color="#ffb0a1"/><stop offset="9%" stop-color="#ffb0a1"/><stop offset="9%" stop-color="#ff5653"/><stop offset="46%" stop-color="#ff5653"/><stop offset="46%" stop-color="#f32e4c"/><stop offset="82%" stop-color="#f32e4c"/><stop offset="82%" stop-color="#c41146"/><stop offset="100%" stop-color="#c41146"/></linearGradient>
+</defs>
+<g transform="translate(4 1.8)" stroke-linejoin="miter" fill="#290c3d" stroke="#290c3d">
+  <use href="#n1" y="1.5" stroke-width="2.6"/>
+  <use href="#n1" stroke-width="2.6"/>
+  <use href="#n1" y="1.8" fill="#8b1648" stroke="none"/>
+  <use href="#n1" fill="url(#paint1)" stroke="none"/>
+  <path fill="#fff" opacity=".82" stroke="none" d="M6 .35h3v.8h-3Z"/>
+</g></g>
+<g transform="translate(22 0)"><defs>
+  <path id="n2" fill-rule="evenodd" d="M2 0H12V1H13V2H14V9H13V10H11V11H8V12H6V13H5V14H14V18H0V12H1V11H2V10H4V9H6V8H8V7H9V4H5V6H0V2H1V1H2Z"/>
+  <linearGradient id="paint2" x2="0" y2="100%"><stop offset="0%" stop-color="#a6f4ff"/><stop offset="9%" stop-color="#a6f4ff"/><stop offset="9%" stop-color="#43bcff"/><stop offset="46%" stop-color="#43bcff"/><stop offset="46%" stop-color="#268cff"/><stop offset="82%" stop-color="#268cff"/><stop offset="82%" stop-color="#3350db"/><stop offset="100%" stop-color="#3350db"/></linearGradient>
+</defs>
+<g transform="translate(4 1.8)" stroke-linejoin="miter" fill="#290c3d" stroke="#290c3d">
+  <use href="#n2" y="1.5" stroke-width="2.6"/>
+  <use href="#n2" stroke-width="2.6"/>
+  <use href="#n2" y="1.8" fill="#262796" stroke="none"/>
+  <use href="#n2" fill="url(#paint2)" stroke="none"/>
+  <path fill="#fff" opacity=".82" stroke="none" d="M3 .35h3v.8h-3Z"/>
+</g></g>
+<g transform="translate(44 0)"><defs>
+  <path id="n3" fill-rule="evenodd" d="M1 0H12V1H13V2H14V7H13V8H12V10H13V11H14V16H13V17H12V18H0V14H9V11H4V7H9V4H1Z"/>
+  <linearGradient id="paint3" x2="0" y2="100%"><stop offset="0%" stop-color="#aaffbf"/><stop offset="9%" stop-color="#aaffbf"/><stop offset="9%" stop-color="#35e99f"/><stop offset="46%" stop-color="#35e99f"/><stop offset="46%" stop-color="#0ad58d"/><stop offset="82%" stop-color="#0ad58d"/><stop offset="82%" stop-color="#00a578"/><stop offset="100%" stop-color="#00a578"/></linearGradient>
+</defs>
+<g transform="translate(4 1.8)" stroke-linejoin="miter" fill="#290c3d" stroke="#290c3d">
+  <use href="#n3" y="1.5" stroke-width="2.6"/>
+  <use href="#n3" stroke-width="2.6"/>
+  <use href="#n3" y="1.8" fill="#036556" stroke="none"/>
+  <use href="#n3" fill="url(#paint3)" stroke="none"/>
+  <path fill="#fff" opacity=".82" stroke="none" d="M2 .35h3v.8h-3Z"/>
+</g></g>
+</svg>

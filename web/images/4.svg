@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 23.5">
+<defs>
+  <path id="n" fill-rule="evenodd" d="M6 0H12V10H14V14H12V18H7V14H0V8H1V6H2V5H3V4H4V3H5V2H6Z M7 6H6V7H5V8H4V10H7Z"/>
+  <linearGradient id="paint" x2="0" y2="100%"><stop offset="0%" stop-color="#fffdb4"/><stop offset="9%" stop-color="#fffdb4"/><stop offset="9%" stop-color="#ffd840"/><stop offset="46%" stop-color="#ffd840"/><stop offset="46%" stop-color="#ffad17"/><stop offset="82%" stop-color="#ffad17"/><stop offset="82%" stop-color="#ff7318"/><stop offset="100%" stop-color="#ff7318"/></linearGradient>
+</defs>
+<g transform="translate(4 1.8)" stroke-linejoin="miter" fill="#290c3d" stroke="#290c3d">
+  <use href="#n" y="1.5" stroke-width="2.6"/>
+  <use href="#n" stroke-width="2.6"/>
+  <use href="#n" y="1.8" fill="#bb4124" stroke="none"/>
+  <use href="#n" fill="url(#paint)" stroke="none"/>
+  <path fill="#fff" opacity=".82" stroke="none" d="M6 .35h3v.8h-3Z"/>
+</g>
+</svg>

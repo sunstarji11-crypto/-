@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 105">
+  <defs>
+    <linearGradient id="case" x2="0" y2="1">
+      <stop stop-color="#ff7862"/><stop offset=".055" stop-color="#ff4857"/>
+      <stop offset=".48" stop-color="#f7254a"/><stop offset="1" stop-color="#b50e48"/>
+    </linearGradient>
+    <linearGradient id="deck" x2="0" y2="1">
+      <stop stop-color="#ff5960"/><stop offset="1" stop-color="#e31d45"/>
+    </linearGradient>
+    <linearGradient id="trim" x2="0" y2="1">
+      <stop stop-color="#fff6a0"/><stop offset=".08" stop-color="#ffcf42"/>
+      <stop offset=".55" stop-color="#ff9e17"/><stop offset=".55" stop-color="#e35c1b"/>
+      <stop offset=".93" stop-color="#ff8d28"/><stop offset="1" stop-color="#ffdb53"/>
+    </linearGradient>
+    <g id="bulb">
+      <path fill="#ac1b39" d="M-1.6-2h3.2v.8h.8V2h-.8v.8h-3.2V2h-.8v-3.2h.8Z"/>
+      <path fill="#ffb023" d="M-1.5-2h3v.65h.65v2.7H1.5V2h-3v-.65h-.65v-2.7h.65Z"/>
+      <path fill="#fffc99" d="M-1-1.55H1v.55h.55v1.9H1v.55h-2V.9h-.55V-1H-1Z"/>
+      <path fill="#fff" d="M-1-1H.45V.3H-1Z"/>
+    </g>
+    <g id="edge">
+      <use href="#bulb" x="5.7" y="16"/><use href="#bulb" x="5.7" y="26.5"/>
+      <use href="#bulb" x="5.7" y="37"/><use href="#bulb" x="5.7" y="47.5"/>
+      <use href="#bulb" x="5.7" y="58"/>
+      <path fill="#ff8890" d="M3 9H4V32H3ZM3 34H4V36H3ZM3 72H4V90H3Z"/>
+      <g transform="translate(9 78)">
+        <path id="vent" fill="#6e153c" d="M1 0H12V1H13V2H12V3H1V2H0V1H1Z"/>
+        <path id="lit" fill="#ff7670" d="M1 3H12V4H1Z"/>
+        <use href="#vent" y="5"/><use href="#vent" y="10"/>
+        <use href="#lit" y="5"/><use href="#lit" y="10"/>
+      </g>
+      <g transform="translate(27 78)">
+        <defs><path id="arrow" d="M0 0H3V1H4V2H5V3H6V4H7V7H6V8H5V9H4V10H3V11H0V9H1V8H2V7H3V6H4V5H3V4H2V3H1V2H0Z"/></defs>
+        <g fill="#971441" stroke="#971441" stroke-width="1">
+          <use href="#arrow" y="1"/><use href="#arrow" x="6" y="1"/>
+        </g>
+        <g fill="#ffdf45">
+          <use href="#arrow"/><use href="#arrow" x="6"/>
+        </g>
+      </g>
+      <path fill="#af1749" d="M6 71H9V72H10V75H9V76H6V75H5V72H6ZM6 93H9V94H10V97H9V98H6V97H5V94H6Z"/>
+      <path fill="#ff7676" d="M6 72H9V74H6ZM6 94H9V96H6Z"/>
+    </g>
+  </defs>
+  <!-- Stair-step silhouette and lower shadow -->
+  <path fill="#190b35" d="M6 0H144V2H147V4H149V7H150V98H149V101H147V103H144V105H6V103H3V101H1V98H0V7H1V4H3V2H6Z"/>
+  <path fill="#8f1242" d="M6 4H144V6H147V9H148V97H147V100H144V102.5H6V100H3V97H2V9H3V6H6Z"/>
+  <path fill="url(#case)" d="M6 2H144V4H146V6H148V95H146V98H143V100H7V98H4V95H2V6H4V4H6Z"/>
+  <path fill="#ffb483" d="M6 2H144V3H6ZM4 4H6V5H4ZM144 4H146V5H144Z"/>
+  <path fill="#85163d" d="M2 65H148V68H2Z"/>
+  <path fill="url(#deck)" d="M2 69H148V95H146V97H144V99H6V97H4V95H2Z"/>
+  <path fill="#ff9990" d="M2 68H148V69H2Z"/>
+  <!-- Gold bezel, recessed wells -->
+  <path fill="#71163a" d="M12 9H138V10H141V13H142V61H141V63H138V65H12V63H9V61H8V13H9V10H12Z"/>
+  <path fill="url(#trim)" d="M12 10H138V11H140V13H141V60H140V62H138V63H12V62H10V60H9V13H10V11H12Z"/>
+  <path fill="#271034" d="M14 12H136V13H138V14H139V59H138V60H136V61H14V60H12V59H11V14H12V13H14Z"/>
+  <path fill="#552046" d="M13 59H53V60H13ZM55 59H95V60H55ZM97 59H137V60H97Z"/>
+  <use href="#edge"/><use href="#edge" transform="translate(150 0) scale(-1 1)"/>
+  <g transform="translate(0 6)">
+    <use href="#bulb" x="9"/><use href="#bulb" x="20"/><use href="#bulb" x="31"/>
+    <use href="#bulb" x="42"/><use href="#bulb" x="53"/><use href="#bulb" x="64"/>
+    <use href="#bulb" x="75"/><use href="#bulb" x="86"/><use href="#bulb" x="97"/>
+    <use href="#bulb" x="108"/><use href="#bulb" x="119"/><use href="#bulb" x="130"/>
+    <use href="#bulb" x="141"/>
+  </g>
+</svg>
