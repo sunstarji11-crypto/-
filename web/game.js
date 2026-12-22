@@ -3,11 +3,7 @@
 const screenNo = Number(location.pathname.slice(1)); // 0 = controller, 1–3 = reels
 const index = screenNo - 1;
 const imageMode = new URLSearchParams(location.search).get("images") === "1";
-if (imageMode) {
-  document.querySelectorAll("a[href]").forEach(link => { link.search = location.search; });
-}
 const action = document.querySelector("#action");
-const keys = [...document.querySelectorAll(".keys a")];
 const statusLine = document.querySelector("#status");
 const notice = document.querySelector(".notice");
 const reel = document.querySelector(".reel");
@@ -26,7 +22,7 @@ function updateButton() {
   if (!action) return;
   const phase = state?.phase;
   action.disabled = !connected || pending || phase === "stopping";
-  action.querySelector("strong").textContent =
+  action.textContent =
     phase === "spinning" ? "정지" : phase === "stopping" ? "정지 중" : "작동";
 }
 
@@ -62,6 +58,9 @@ async function command() {
 }
 
 function setupController() {
+  document.querySelectorAll(".keys button").forEach((button, index) => {
+    button.onclick = () => { location.href = "/" + (index + 1) + location.search; };
+  });
   action.addEventListener("click", command);
   document.addEventListener("keydown", (event) => {
     if (event.code !== "Space" || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -71,7 +70,8 @@ function setupController() {
 }
 
 function setupReel() {
-  document.title = screenNo + "번 화면 · LUCKY SLOT";
+  document.title = screenNo + "번 화면";
+  document.querySelector("#home").onclick = () => { location.href = "/" + location.search; };
   document.querySelector("#screen-title").textContent = screenNo + "번 화면";
   const wheel = document.querySelector("#wheel");
   for (let n = 0; n < 10; n++) {
@@ -140,43 +140,29 @@ function renderReel() {
     frame = requestAnimationFrame(renderReel);
   } else {
     reel.setAttribute("aria-label", "숫자 " + Math.round(pos) % 10);
-    if (state.phase !== "ready") reel.classList.add("settled");
   }
 }
 
 function celebrate() {
   if (reduced.matches) return;
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 28; i++) {
     const part = document.createElement("i");
     part.className = "paper";
     part.style.left = Math.random() * 100 + "vw";
-    part.style.setProperty("--drift", (Math.random() - .5) * 35 + "vw");
-    part.classList.add(["square", "circle", "triangle"][i % 3]);
     part.style.animationDelay = Math.random() * .8 + "s";
     part.addEventListener("animationend", () => part.remove(), { once: true });
     document.body.append(part);
   }
 }
 
-function label(tag, text) {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  return node;
-}
-
 function showStatus() {
-  const round = label("small", state.round + "회차");
-  if (state.phase === "ready") {
-    if (screenNo) statusLine.textContent = "시작 대기 중";
-    else statusLine.textContent = state.screens.every(Boolean)
-      ? "준비 완료" : "숫자를 눌러 표시할 화면을 선택하세요";
-  } else if (state.phase === "result") {
-    const digits = label("b", state.target.join(" "));
-    statusLine.replaceChildren(screenNo ? round : digits, state.result.label);
+  if (state.phase === "result") {
+    const digits = screenNo ? "" : state.target.join(" ") + "  ";
+    statusLine.textContent = digits + state.result.label;
+  } else if (state.phase === "ready") {
+    statusLine.textContent = "";
   } else {
-    const message = state.phase === "spinning" ? "회전 중" : "정지 중";
-    if (screenNo) statusLine.replaceChildren(round, message);
-    else statusLine.textContent = message;
+    statusLine.textContent = state.phase === "spinning" ? "회전 중" : "정지 중";
   }
 }
 
@@ -187,26 +173,18 @@ function receive(next) {
   if (!connected) warn();
   connected = true;
   updateButton();
-  const presenceChanged = !previous || state.screens.some((v, i) => v !== previous.screens[i]);
-  if (action && (changed || presenceChanged)) {
-    document.querySelector("#count").replaceChildren("화면 연결 ", label("b", state.screens.filter(Boolean).length + " / 3"));
-    document.querySelector("#round").textContent = String(state.round).padStart(3, "0");
+  if (action) {
+    const count = state.screens.filter(Boolean).length;
+    document.querySelector("#count").textContent = "화면 연결 " + count + " / 3";
   }
-  if (presenceChanged) keys.forEach((key, i) => {
-    const online = Boolean(state.screens[i]);
-    key.classList.toggle("online", online);
-    key.querySelector("span").textContent = online ? "연결됨" : "대기 중";
-  });
-  if (changed || (presenceChanged && state.phase === "ready")) showStatus();
   if (!changed) return;
   warn();
-  document.body.dataset.phase = state.phase;
+  showStatus();
   document.querySelectorAll(".paper").forEach((item) => item.remove());
   if (screenNo) {
     cancelAnimationFrame(frame);
     startTime = performance.now() - state.elapsed * 1000;
     if (state.phase === "spinning" || state.phase === "ready") {
-      reel.classList.remove("settled");
       reel.setAttribute("aria-label", "회전 중");
     }
     renderReel();

@@ -3,10 +3,6 @@
 // One shared URL carries the room to all three screens. No accounts or setup.
 const room = new URLSearchParams(location.search).get("room") || "festival";
 const suffix = "?room=" + encodeURIComponent(room);
-for (const link of document.querySelectorAll("a[href]")) {
-  link.search = location.search;
-}
-
 let timer, pollId = 0, heartAt = 0, lastGood = 0;
 
 async function request(path, method = "GET", headers = {}) {

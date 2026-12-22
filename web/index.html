@@ -1,37 +1,22 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <title>LUCKY SLOT · 축제 슬롯머신</title>
-  <link rel="icon" href="data:,">
+  <title>슬롯머신</title>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/game.js"></script>
 </head>
-<body data-phase="ready" class="controller">
-  <header class="bar">
-    <h1><i class="mark" aria-hidden="true"></i>LUCKY SLOT</h1>
-    <p id="count">서버 연결 중…</p>
-  </header>
-  <main class="console">
-    <nav class="keys" aria-label="슬롯 화면 선택">
-      <a href="/1" aria-label="1번 화면"><b>1</b><span>대기 중</span></a>
-      <a href="/2" aria-label="2번 화면"><b>2</b><span>대기 중</span></a>
-      <a href="/3" aria-label="3번 화면"><b>3</b><span>대기 중</span></a>
-    </nav>
-    <div class="controls">
-      <button id="action" type="button" disabled aria-keyshortcuts="Space">
-        <i aria-hidden="true"></i>
-        <strong>작동</strong>
-      </button>
-    </div>
-    <div id="status" role="status">숫자를 눌러 표시할 화면을 선택하세요</div>
-  </main>
-  <footer>
-    <span class="round">ROUND <b id="round">000</b></span>
-    <span class="shortcut"><kbd>SPACE</kbd>작동 / 정지</span>
-  </footer>
+<body>
+  <div class="keys">
+    <button type="button" aria-label="1번 화면">1</button>
+    <button type="button" aria-label="2번 화면">2</button>
+    <button type="button" aria-label="3번 화면">3</button>
+    <p id="count">연결 중...</p>
+  </div>
+
+  <button id="action" type="button" disabled>작동</button>
+  <p id="status" role="status"></p>
   <p class="notice" role="alert" hidden></p>
 </body>
 </html>
