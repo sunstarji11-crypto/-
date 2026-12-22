@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>LUCKY SLOT · 학교 축제</title>
+  <style>
+    body { display:grid; place-items:center; min-height:100vh; margin:0; background:#130a40; font:700 1.4rem sans-serif }
+    a { color:#ffe867 }
+  </style>
+</head>
+<body>
+  <a id="play" href="https://lucky-slot-festival.sunstarji11.chatgpt.site/">슬롯머신 열기</a>
+  <script>
+    const play = document.getElementById("play");
+    const room = new URLSearchParams(location.search).get("room");
+    if (/^[A-Za-z0-9_-]{1,60}$/.test(room || "")) play.search = "?room=" + encodeURIComponent(room);
+    location.replace(play.href);
+  </script>
+</body>
+</html>

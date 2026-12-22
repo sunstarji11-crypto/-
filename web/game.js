@@ -27,6 +27,7 @@ function updateButton() {
 }
 
 async function command() {
+  if (window.slotCloud) return window.slotCloud.command();
   if (action.disabled || !state) return;
   const verb = state.phase === "spinning" ? "stop" : "start";
   pending = true;
@@ -181,7 +182,7 @@ function showStatus() {
 }
 
 function receive(next) {
-  const changed = !state || state.revision !== next.revision || state.instance !== next.instance;
+  const changed = !state || state.phase !== next.phase || state.revision !== next.revision || state.instance !== next.instance;
   const previous = state;
   state = next;
   if (!connected) warn();
@@ -216,6 +217,7 @@ function offline() {
 }
 
 function connect() {
+  if (window.slotCloud) return window.slotCloud.connect();
   events?.close();
   clearTimeout(watchdog);
   connected = false;
@@ -237,7 +239,8 @@ if (screenNo) setupReel();
 else setupController();
 window.addEventListener("pagehide", () => {
   clearTimeout(watchdog);
-  events.close();
+  events?.close();
+  window.slotCloud?.pause();
 });
 window.addEventListener("pageshow", (event) => { if (event.persisted) connect(); });
 connect();

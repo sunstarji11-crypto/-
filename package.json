@@ -1,0 +1,10 @@
+{
+  "name": "festival-slot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 online/build.py",
+    "dev": "node online/dev.mjs",
+    "test": "node online/test.mjs"
+  }
+}

@@ -1,24 +1,31 @@
-"""학교 축제 설정. 수정한 다음 서버를 껐다 켜세요."""
+"""학교 축제 설정. 아래 두 줄의 표시 사이를 수정하면 온라인판에도 적용됩니다."""
 
 from random import randrange
 
-# 정지를 누른 뒤 1, 2, 3번 화면이 각각 멈추기까지 걸리는 초
-STOP_SECONDS = (1.8, 2.7, 3.6)
+# 따옴표는 큰따옴표를 사용합니다. [문구, 효과]에서 1은 색종이 켜기, 0은 끄기입니다.
+# BEGIN FESTIVAL SETTINGS
+SETTINGS = {
+    "times": [1.8, 2.7, 3.6],
+    "special": {
+        "777": ["럭키 세븐!", 1]
+    },
+    "triple": ["트리플!", 1],
+    "double": ["더블!", 1],
+    "miss": ["아쉽다! 다음 기회에", 0]
+}
+# END FESTIVAL SETTINGS
+
+STOP_SECONDS = tuple(SETTINGS["times"])
 
 
 def draw():
-    """작동을 누를 때 딱 한 번 실행. 세 자리에는 각각 0~9가 들어갑니다."""
+    """로컬판 추첨. 각 자리에 0~9를 독립적으로 뽑습니다."""
     return (randrange(10), randrange(10), randrange(10))
 
 
 def judge(digits):
-    """위에서 처음 맞는 규칙이 적용됩니다. (화면에 띄울 문구, 색종이 효과 여부)"""
-    left, middle, right = digits
-
-    if digits == (7, 7, 7):
-        return "럭키 세븐!", True
-    if left == middle == right:
-        return "트리플!", True
-    if left == middle or middle == right or left == right:
-        return "더블!", True
-    return "아쉽다! 다음 기회에", False
+    """정확한 배열이 먼저, 그 다음 세 자리 일치, 두 자리 일치, 나머지 순입니다."""
+    key = "".join(map(str, digits))
+    kinds = {1: "triple", 2: "double", 3: "miss"}
+    label, effect = SETTINGS["special"].get(key, SETTINGS[kinds[len(set(digits))]])
+    return label, bool(effect)
