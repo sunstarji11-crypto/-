@@ -24,9 +24,6 @@ STATIC = {
     **{f"/{i}": ("screen.html", "text/html; charset=utf-8") for i in (1, 2, 3)},
     "/style.css": ("style.css", "text/css"),
     "/game.js": ("game.js", "text/javascript"),
-    "/logo.svg": ("logo.svg", "image/svg+xml"),
-    **{f"/{name}.svg": (f"{name}.svg", "image/svg+xml") for name in ("keys", "cabinet", "lever")},
-    "/carnival.webp": ("carnival.webp", "image/webp"),
 }
 
 

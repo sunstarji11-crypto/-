@@ -2,6 +2,10 @@
 
 const screenNo = Number(location.pathname.slice(1)); // 0 = controller, 1–3 = reels
 const index = screenNo - 1;
+const imageMode = new URLSearchParams(location.search).get("images") === "1";
+if (imageMode) {
+  document.querySelectorAll("a[href]").forEach(link => { link.search = location.search; });
+}
 const action = document.querySelector("#action");
 const keys = [...document.querySelectorAll(".keys a")];
 const statusLine = document.querySelector("#status");
@@ -73,15 +77,13 @@ function setupReel() {
   for (let n = 0; n < 10; n++) {
     const cell = document.createElement("div");
     cell.className = "cell";
-    const image = new Image();
-    image.alt = String(n);
-    image.onerror = () => {
-      const fallback = document.createElement("strong");
-      fallback.textContent = String(n);
-      cell.replaceChildren(fallback);
-    };
-    image.src = "/digit/" + n;
-    cell.append(image);
+    cell.textContent = String(n);
+    if (imageMode) {
+      const image = new Image();
+      image.alt = String(n);
+      image.onload = () => cell.replaceChildren(image);
+      image.src = "/digit/" + n;
+    }
     wheel.append(cell);
     cells.push(cell);
   }
@@ -97,11 +99,7 @@ function setupReel() {
   });
   document.addEventListener("fullscreenchange", () => {
     const on = Boolean(document.fullscreenElement);
-    fullscreen.title = on ? "전체 화면 종료" : "전체 화면";
-    fullscreen.setAttribute("aria-label", fullscreen.title);
-    fullscreen.querySelector("path").setAttribute("d", on
-      ? "M9 3v6H3m18 0h-6V3M9 21v-6H3m18 0h-6v6"
-      : "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6");
+    fullscreen.textContent = on ? "전체 화면 종료" : "전체 화면";
   });
 }
 
@@ -148,13 +146,12 @@ function renderReel() {
 
 function celebrate() {
   if (reduced.matches) return;
-  const colors = ["#ffcc16", "#ff4868", "#86f9ff", "#8bff9a", "#fcf0ff"];
   for (let i = 0; i < 64; i++) {
     const part = document.createElement("i");
     part.className = "paper";
     part.style.left = Math.random() * 100 + "vw";
     part.style.setProperty("--drift", (Math.random() - .5) * 35 + "vw");
-    part.style.backgroundColor = colors[i % colors.length];
+    part.classList.add(["square", "circle", "triangle"][i % 3]);
     part.style.animationDelay = Math.random() * .8 + "s";
     part.addEventListener("animationend", () => part.remove(), { once: true });
     document.body.append(part);
@@ -168,16 +165,18 @@ function label(tag, text) {
 }
 
 function showStatus() {
-  const count = state.screens.filter(Boolean).length;
   const round = label("small", state.round + "회차");
   if (state.phase === "ready") {
     if (screenNo) statusLine.textContent = "시작 대기 중";
-    else statusLine.replaceChildren("화면 연결", label("b", count + " / 3"));
+    else statusLine.textContent = state.screens.every(Boolean)
+      ? "준비 완료" : "숫자를 눌러 표시할 화면을 선택하세요";
   } else if (state.phase === "result") {
     const digits = label("b", state.target.join(" "));
     statusLine.replaceChildren(screenNo ? round : digits, state.result.label);
   } else {
-    statusLine.replaceChildren(round, state.phase === "spinning" ? "회전 중" : "정지 중");
+    const message = state.phase === "spinning" ? "회전 중" : "정지 중";
+    if (screenNo) statusLine.replaceChildren(round, message);
+    else statusLine.textContent = message;
   }
 }
 
@@ -188,12 +187,17 @@ function receive(next) {
   if (!connected) warn();
   connected = true;
   updateButton();
-  keys.forEach((key, i) => {
+  const presenceChanged = !previous || state.screens.some((v, i) => v !== previous.screens[i]);
+  if (action && (changed || presenceChanged)) {
+    document.querySelector("#count").replaceChildren("화면 연결 ", label("b", state.screens.filter(Boolean).length + " / 3"));
+    document.querySelector("#round").textContent = String(state.round).padStart(3, "0");
+  }
+  if (presenceChanged) keys.forEach((key, i) => {
     const online = Boolean(state.screens[i]);
     key.classList.toggle("online", online);
     key.querySelector("span").textContent = online ? "연결됨" : "대기 중";
   });
-  if (changed || state.phase === "ready") showStatus();
+  if (changed || (presenceChanged && state.phase === "ready")) showStatus();
   if (!changed) return;
   warn();
   document.body.dataset.phase = state.phase;
