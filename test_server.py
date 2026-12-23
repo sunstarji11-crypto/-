@@ -36,7 +36,7 @@ class GameTests(unittest.TestCase):
             result = self.game.snapshot()
             self.assertEqual(result["target"], (0, 7, 0))
             self.assertEqual(result["phase"], "result")
-            self.assertTrue(result["result"]["celebrate"])
+            self.assertFalse(result["result"]["celebrate"])
             self.assertFalse(self.command("start", 0))
             draw.assert_called_once()
             self.assertTrue(self.command("start", 3))
@@ -61,7 +61,26 @@ class GameTests(unittest.TestCase):
         for digits in product(range(10), repeat=3):
             message, _ = rules.judge(digits)
             counts[message] = counts.get(message, 0) + 1
-        self.assertEqual(counts, {"럭키 세븐!": 1, "트리플!": 9, "더블!": 270, "아쉽다! 다음 기회에": 720})
+        self.assertEqual(counts, {"잭팟!!!": 1, "심바오.": 1, "Chaos, Chaos!": 1,
+                                  "트리플!": 7, "진짜 아쉽다! 다음 기회에": 270, "아쉽다! 다음 기회에": 720})
+
+    def test_all_outcomes(self):
+        counts = [0, 0, 0, 0]
+        for raw in product(range(10), repeat=3):
+            for i in range(10):
+                digits = rules.apply_chance(raw, (i + 0.5) / 10)
+                counts[0 if digits == (7, 7, 7) else len(set(digits))] += 1
+        self.assertEqual(counts, [163, 1287, 1350, 7200])
+
+    def test_conversion_boundaries_and_no_second_draw(self):
+        self.assertEqual(rules.apply_chance((1, 2, 1), 0.1), (1, 1, 1))
+        self.assertEqual(rules.apply_chance((1, 2, 1), 0.5), (1, 1, 1))
+        self.assertEqual(rules.apply_chance((1, 2, 1), 0.51), (1, 2, 1))
+        self.assertEqual(rules.apply_chance((8, 8, 8), 0.2), (7, 7, 7))
+        self.assertEqual(rules.apply_chance((8, 8, 8), 0.21), (8, 8, 8))
+        with patch.dict(rules.SETTINGS, {"triple_to_777": 0, "double_to_triple": 1}):
+            self.assertEqual(rules.apply_chance((8, 8, 8), 0), (8, 8, 8))
+            self.assertEqual(rules.apply_chance((1, 0, 0), 0.99), (0, 0, 0))
 
     def test_custom_image_overrides_svg(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -109,8 +128,9 @@ class LiveServerTests(unittest.TestCase):
         self.assertEqual(self.request("/rules.py").status, 404)
         self.assertEqual(self.request("/start", "POST", {"Origin": "http://example.org"}).status, 403)
 
-    @patch.object(rules, "draw", return_value=(7, 7, 7))
-    def test_four_clients_and_reconnect(self, draw):
+    @patch.object(rules.random, "random", return_value=0.1)
+    @patch.object(rules, "randrange", side_effect=[7, 0, 7])
+    def test_four_clients_and_reconnect(self, digit, chance):
         streams = [self.request(f"/events/{i}") for i in range(4)]
         state = self.read_until(streams[0], "ready", screens=True)
         self.assertEqual(state["screens"], [1, 1, 1])
@@ -131,8 +151,9 @@ class LiveServerTests(unittest.TestCase):
             final = self.read_until(s, "result")
             self.assertGreaterEqual(final["elapsed"] - final["brake"] + 1e-7, max(final["times"]))
             self.assertEqual(final["target"], [7, 7, 7])
-            self.assertEqual(final["result"], {"label": "럭키 세븐!", "celebrate": True})
-        draw.assert_called_once()
+            self.assertEqual(final["result"], {"label": "잭팟!!!", "celebrate": True})
+        chance.assert_called_once()
+        self.assertEqual(digit.call_count, 3)
 
 
 if __name__ == "__main__":

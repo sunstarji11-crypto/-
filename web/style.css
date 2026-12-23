@@ -40,6 +40,23 @@ button:disabled { cursor: default; }
 .display #status { top: 89%; }
 .notice { position: fixed; bottom: 0; width: 100%; background: white; }
 
+#rules {
+  position: absolute;
+  bottom: 3%;
+  width: 100%;
+  font-size: 14px;
+  background: white;
+}
+#rules summary { cursor: pointer; }
+#rule-values {
+  margin: 6px auto 0;
+  max-height: max(48px, 25vh - 50px);
+  overflow: auto;
+  white-space: pre-line;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
 /* 회전하는 숫자가 보이는 부분 */
 .reel {
   position: absolute;

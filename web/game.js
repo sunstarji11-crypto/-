@@ -63,6 +63,7 @@ function setupController() {
   });
   action.addEventListener("click", command);
   document.addEventListener("keydown", (event) => {
+    if (event.target.closest("details")) return;
     if (event.code !== "Space" || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     if (!event.repeat) command();
@@ -174,6 +175,29 @@ function showStatus() {
   }
 }
 
+let lastRules = "";
+function showRules(rules) {
+  const box = document.querySelector("#rules");
+  if (!box || !rules) return;
+  const key = JSON.stringify(rules);
+  if (key === lastRules) return;
+  lastRules = key;
+  const {config, source, error} = rules;
+  const percent = n => (n * 100).toLocaleString("ko-KR", {maximumFractionDigits: 6}) + "%";
+  const title = error === "invalid" ? "rules.py 설정 오류" : "GitHub 연결 실패";
+  const fallback = source === "bundled" ? "배포 기본값 사용 중" : "이전 설정 사용 중";
+  box.querySelector("summary").textContent = error ? title + " · " + fallback :
+    (source === "local" ? "적용 규칙 · 로컬" : "적용 규칙 · GitHub");
+  const labels = {...config.special, "트리플": config.triple, "더블": config.double, "그 외": config.miss};
+  document.querySelector("#rule-values").textContent = [
+    "다음 추첨 기준",
+    "더블 → 트리플 " + percent(config.double_to_triple) +
+      " · 원래 트리플 → 777 " + percent(config.triple_to_777),
+    ...Object.entries(labels).map(([name, [label]]) => name + " · " + label)
+  ].join("\n");
+  box.hidden = false;
+}
+
 function receive(next) {
   const changed = !state || state.phase !== next.phase || state.revision !== next.revision || state.instance !== next.instance;
   const previous = state;
@@ -182,6 +206,7 @@ function receive(next) {
   connected = true;
   updateButton();
   if (action) {
+    showRules(state.rules);
     const count = state.screens.filter(Boolean).length;
     document.querySelector("#count").textContent = "화면 연결 " + count + " / 3";
   }

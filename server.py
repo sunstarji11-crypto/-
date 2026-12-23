@@ -115,6 +115,7 @@ class Game:
             return {
                 "instance": self.instance, "revision": self.revision,
                 "round": self.round, "phase": self.phase,
+                "rules": {"source": "local", "config": rules.SETTINGS},
                 "screens": tuple(self.screens),
                 "initial": self.initial, "times": self.times,
                 "elapsed": now - self.started if self.started is not None else 0,

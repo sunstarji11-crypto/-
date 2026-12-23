@@ -4,7 +4,7 @@ import {database} from "./mock-db.mjs";
 import worker from "../dist/server/index.js";
 const env = {DB: database()};
 const ctx = {waitUntil(job) {job.catch(console.error);}};
-globalThis.fetch = async url => String(url).endsWith("rules.py")
+globalThis.fetch = async url => new URL(url).pathname.endsWith("/rules.py")
   ? new Response(readFileSync("rules.py")) : new Response(null, {status:404});
 const portIndex = process.argv.indexOf("--port");
 const port = Number(portIndex >= 0 ? process.argv[portIndex + 1] : process.env.PORT || 5173);

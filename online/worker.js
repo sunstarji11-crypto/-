@@ -1,6 +1,7 @@
 // ASSETS and DEFAULTS are bundled by build.py. No Python source is executed remotely.
 const RAW = "https://raw.githubusercontent.com/sunstarji11-crypto/-/festival-slot/";
 const SETTINGS_URL = RAW + "rules.py";
+const RULES_API = "https://api.github.com/repos/sunstarji11-crypto/-/contents/rules.py?ref=festival-slot";
 const IMAGE_DIR = RAW + "web/images/";
 const noCache = {"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"};
 const reply = (data, status = 200) => Response.json(data, {status, headers: noCache});
@@ -12,7 +13,9 @@ function parseSettings(source) {
   const valid = pair => Array.isArray(pair) && pair.length === 2 &&
     typeof pair[0] === "string" && pair[0].length > 0 && pair[0].length <= 80 &&
     (pair[1] === 0 || pair[1] === 1);
-  if (!Array.isArray(data.times) || data.times.length !== 3 ||
+  const chance = n => Number.isFinite(n) && n >= 0 && n <= 1;
+  if (!chance(data.triple_to_777) || !chance(data.double_to_triple) ||
+      !Array.isArray(data.times) || data.times.length !== 3 ||
       !data.times.every(t => Number.isFinite(t) && t >= 1 && t <= 60) ||
       ![data.triple, data.double, data.miss].every(valid) ||
       !data.special || typeof data.special !== "object" || Array.isArray(data.special) ||
@@ -22,21 +25,41 @@ function parseSettings(source) {
   return data;
 }
 
-let settings = DEFAULTS;
+// Only validated data is imported. Never execute code from GitHub.
+let active = {config: DEFAULTS, source: "bundled", error: null};
 let nextCheck = 0;
 let fetching;
+async function readRules() {
+  // A new URL each minute avoids serving a long-lived stale branch response.
+  const urls = [SETTINGS_URL + "?minute=" + Math.floor(Date.now() / 60000), RULES_API];
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(2000),
+        headers: {"Accept": "application/vnd.github.raw+json", "User-Agent": "festival-slot"}
+      });
+      if (response.ok) return await response.text();
+    } catch { /* Try the other GitHub endpoint. */ }
+  }
+  return null;
+}
+
 async function refreshSettings() {
   if (fetching) return fetching;
-  if (Date.now() < nextCheck) return;
-  nextCheck = Date.now() + 120000;
+  if (Date.now() < nextCheck) return active;
   fetching = (async () => {
+    const source = await readRules();
     try {
-      const response = await fetch(SETTINGS_URL, {signal: AbortSignal.timeout(2500)});
-      if (response.ok) settings = parseSettings(await response.text());
-    } catch { /* Keep the last valid rules, or the bundled Python defaults. */ }
+      const config = parseSettings(source ?? "");
+      active = {config, source: "github", error: null};
+    } catch {
+      active = {...active, error: source === null ? "offline" : "invalid"};
+    }
+    nextCheck = Date.now() + (active.error ? 15000 : 60000);
+    return active;
   })();
-  await fetching;
-  fetching = null;
+  try { return await fetching; }
+  finally { fetching = null; }
 }
 
 function judge(digits, config) {
@@ -45,14 +68,27 @@ function judge(digits, config) {
   return {label, celebrate: Boolean(effect)};
 }
 
-function draw() {
+function applyChance(digits, op, config) {
+  const [a, b, c] = digits;
+  if (a === b && b === c) {
+    return config.triple_to_777 > 0 && op <= config.triple_to_777 ? "777" : digits;
+  }
+  if (config.double_to_triple > 0 && op <= config.double_to_triple) {
+    if (a === b || a === c) return a.repeat(3);
+    if (b === c) return b.repeat(3);
+  }
+  return digits;
+}
+
+function draw(config) {
   // Uniform independent digits, including leading zeros.
   let result = "";
   while (result.length < 3) {
     const n = crypto.getRandomValues(new Uint8Array(1))[0];
     if (n < 250) result += n % 10;
   }
-  return result;
+  const op = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+  return applyChance(result, op, config);
 }
 
 function snapshot(row, now) {
@@ -93,8 +129,12 @@ async function game(request, url, db, ctx) {
     }
   }
 
+  const showRules = url.searchParams.get("rules") === "1";
   if (command === "state" || command.startsWith("seen/")) {
-    if (Date.now() >= nextCheck) ctx.waitUntil(refreshSettings());
+    if (showRules) {
+      const rules = await refreshSettings();
+      return reply({...snapshot(row, Date.now()), rules});
+    }
     return reply(snapshot(row, Date.now()));
   }
 
@@ -104,10 +144,11 @@ async function game(request, url, db, ctx) {
     return reply(current, 409);
 
   // Compare-and-swap ensures simultaneous controllers cannot overwrite a draw.
-  let updated;
+  let updated, rules;
   if (command === "start") {
-    await refreshSettings();
-    const digits = draw();
+    rules = await refreshSettings();
+    const settings = rules.config;
+    const digits = draw(settings);
     updated = await db.prepare(`UPDATE games SET revision=revision+1, round=round+1,
       initial=target, target=?, started=?, stopped=NULL, durations=?, result=?
       WHERE room=? AND revision=? RETURNING *`)
@@ -118,7 +159,9 @@ async function game(request, url, db, ctx) {
       WHERE room=? AND revision=? RETURNING *`)
       .bind(Math.max(row.started, Date.now()), room, row.revision).first();
   }
-  return reply(snapshot(updated || await read(), Date.now()), updated ? 200 : 409);
+  const response = snapshot(updated || await read(), Date.now());
+  if (updated && showRules && rules) response.rules = rules;
+  return reply(response, updated ? 200 : 409);
 }
 
 function asset(path) {
