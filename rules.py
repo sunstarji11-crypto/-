@@ -10,8 +10,8 @@ from random import randrange
 # 아래 설정 안에는 큰따옴표를 쓰고 마지막 항목 뒤에는 쉼표를 붙이지 마세요.
 # BEGIN FESTIVAL SETTINGS
 SETTINGS = {
-    "triple_to_777": 0.2,
-    "double_to_triple": 0.5,
+    "triple_to_777": 0.1,
+    "double_to_triple": 0.2,
     "times": [1.8, 2.7, 3.6],
     "special": {
         "777": ["잭팟!!!", 1],
