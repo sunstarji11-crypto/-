@@ -2,6 +2,7 @@
 
 from random import randrange
 import random
+# BEGIN FESTIVAL SETTINGS
 SETTINGS = {
     "times": [1.8, 2.7, 3.6],
     "special": {
@@ -11,7 +12,7 @@ SETTINGS = {
         
     },
     "triple": ["트리플!", 1],
-    "double": ["진짜 아쉽다! 다음 기회에", 0]
+    "double": ["진짜 아쉽다! 다음 기회에", 0],
     "miss": ["아쉽다! 다음 기회에", 0]
 }
 # END FESTIVAL SETTINGS
