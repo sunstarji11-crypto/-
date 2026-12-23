@@ -2,7 +2,7 @@
 
 const screenNo = Number(location.pathname.slice(1)); // 0 = controller, 1–3 = reels
 const index = screenNo - 1;
-const imageMode = new URLSearchParams(location.search).get("images") === "1";
+const imageMode = new URLSearchParams(location.search).get("images") !== "0";
 const action = document.querySelector("#action");
 const statusLine = document.querySelector("#status");
 const notice = document.querySelector(".notice");
@@ -69,7 +69,8 @@ function setupController() {
   });
 }
 
-function setupReel() {
+async function setupReel() {
+  const loading = [];
   document.title = screenNo + "번 화면";
   document.querySelector("#home").onclick = () => { location.href = "/" + location.search; };
   document.querySelector("#screen-title").textContent = screenNo + "번 화면";
@@ -81,11 +82,18 @@ function setupReel() {
     if (imageMode) {
       const image = new Image();
       image.alt = String(n);
-      image.onload = () => cell.replaceChildren(image);
+      loading.push(new Promise(resolve => {
+        image.onload = () => { cell.replaceChildren(image); resolve(); };
+        image.onerror = () => resolve();
+      }));
       image.src = "/digit/" + n;
     }
     wheel.append(cell);
     cells.push(cell);
+  }
+  if (imageMode) {
+    statusLine.textContent = "이미지 불러오는 중…";
+    await Promise.race([Promise.all(loading), new Promise(resolve => setTimeout(resolve, 6000))]);
   }
   const fullscreen = document.querySelector("#fullscreen");
   fullscreen.addEventListener("click", async () => {
@@ -217,12 +225,11 @@ function connect() {
   check();
 }
 
-if (screenNo) setupReel();
-else setupController();
+const ready = screenNo ? setupReel() : Promise.resolve(setupController());
 window.addEventListener("pagehide", () => {
   clearTimeout(watchdog);
   events?.close();
   window.slotCloud?.pause();
 });
-window.addEventListener("pageshow", (event) => { if (event.persisted) connect(); });
-connect();
+window.addEventListener("pageshow", (event) => { if (event.persisted) ready.then(connect); });
+ready.then(connect);
